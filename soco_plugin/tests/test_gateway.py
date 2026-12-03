@@ -230,3 +230,10 @@ class TestGatewayAssociate(unittest.IsolatedAsyncioTestCase):
             self.assertIn("LivingRoom", self._gw._players)
             self.assertEqual(mock_scan.call_count, 1)
             mock_sleep.assert_not_called()
+
+
+class TestWriterTimeout(unittest.TestCase):
+    def test_writer_timeout_covers_a_slow_playlist(self):
+        # Queueing a TuneIn station took 4.8 s on a ZP120, so the default
+        # 5 s timeout cancelled the volume and play commands after it.
+        self.assertGreaterEqual(soco_plugin.Gateway.WRITER_TIMEOUT, 15.0)
