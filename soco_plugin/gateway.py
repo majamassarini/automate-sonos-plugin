@@ -17,6 +17,10 @@ class Gateway(home.protocol.Gateway):
 
     PROTOCOL = Description.PROTOCOL
 
+    # Queueing a radio station can take almost 5 seconds by itself, and
+    # the volume and play commands sent after it must not be cancelled.
+    WRITER_TIMEOUT = 15.0
+
     def __init__(self):
         self._players = {}
         self.executor = ThreadPoolExecutor(max_workers=100)
