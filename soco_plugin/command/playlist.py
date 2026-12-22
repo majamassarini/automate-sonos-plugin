@@ -52,9 +52,9 @@ def action(player: soco.SoCo, title: str):
             )
             _playlist = [
                 favorite
-                for favorite in player.get_sonos_favorites()["favorites"]
-                if favorite["title"] == title
+                for favorite in player.music_library.get_sonos_favorites()
+                if favorite.title == title
             ][0]
-            player.add_uri_to_queue(uri=_playlist["uri"])
+            player.add_uri_to_queue(uri=_playlist.get_uri())
         except Exception as e:
             logging.getLogger(__name__).error(e)
