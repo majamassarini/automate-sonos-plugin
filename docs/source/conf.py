@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2021 Maja Massarini
+# SPDX-License-Identifier: AGPL-3.0-only
+
 # Configuration file for the Sphinx documentation builder.
 #
 # This file only contains a selection of the most common options. For a full
@@ -37,7 +40,7 @@ autodoc_default_options = {
 }
 
 templates_path = ["_templates"]
-exclude_patterns = []
+exclude_patterns: list[str] = []
 
 suppress_warnings = ["ref.python"]
 
