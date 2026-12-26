@@ -28,7 +28,7 @@ dependencies = ["automate-home", "soco==0.24.0"]
 [project.optional-dependencies]
 dev = [
     "coverage",
-    "black==24.10.0",
+    "black==26.10.1",
     "flake8==7.1.1",
     "flake8-pyproject",
     "mypy==1.13.0",
