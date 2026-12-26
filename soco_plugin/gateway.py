@@ -316,7 +316,7 @@ class Gateway(home.protocol.Gateway):
                         )
                     )
                     if address in self._players:
-                        (player, _, _) = self._players[address]
+                        player, _, _ = self._players[address]
                         self.logger.info(
                             "Sending Sonos command {} to {}".format(
                                 msg, address
