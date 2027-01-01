@@ -54,6 +54,7 @@ events, another sends it what its state needs.
   for appliance: "bathroom player"
   commands:
     - !soco_plugin.command.pause.Command { addresses: ["Bagno"] }
+    - !soco_plugin.command.play_mode.Command { addresses: ["Bagno"] }
     - !soco_plugin.command.playlist.Command { addresses: ["Bagno"] }
     - !soco_plugin.command.volume.absolute.Command { addresses: ["Bagno"] }
     - !soco_plugin.command.play.Command { addresses: ["Bagno"] }
@@ -61,6 +62,11 @@ events, another sends it what its state needs.
 ```
 
 `addresses` are the players' room names in the Sonos app.
+
+`play_mode` sends the Sonos play mode made of the state's `shuffle` and
+the player's `repeat` (shuffle on, repeat all: `SHUFFLE`), when they
+change or the player turns on. `mode` always sends the mode written in
+its `fields`, for a performer that should set one whenever it runs.
 
 ### Echoes
 

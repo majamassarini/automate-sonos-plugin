@@ -234,6 +234,10 @@ class Gateway(home.protocol.Gateway):
         >>> action = soco_plugin.Gateway.get_action(Player(), msgs[0])
         >>> action()
         play mode is SHUFFLE
+        >>> msgs = soco_plugin.command.play_mode.Command.make(["Bath"]).make_msgs_from(old_state, new_state)
+        >>> action = soco_plugin.Gateway.get_action(Player(), msgs[0])
+        >>> action()
+        play mode is REPEAT_ALL
 
         :param msg: a command message to be executed
         :param player: a player where the command will be applied
