@@ -18,9 +18,9 @@ automate-home's brain loads it when its `configuration.ini` has a
 
 ## Example
 
-A [sound player](https://automate-home.readthedocs.io/en/latest/appliances.html#soundplayer): one performer turns
+A [sound player](https://automate-home.readthedocs.io/en/latest/appliances.html#soundplayer): an input performer turns
 what happens on the player (play, stop, pause, a new volume) into
-events, another sends it what its state needs.
+events; the main performer sends it what changed.
 
 ```yaml
 - kind: appliance
@@ -31,6 +31,7 @@ events, another sends it what its state needs.
 
 - kind: performer
   name: "bathroom player triggers"
+  role: input
   for appliance: "bathroom player"
   commands: []
   triggers:
@@ -51,6 +52,7 @@ events, another sends it what its state needs.
 
 - kind: performer
   name: "bathroom player commands"
+  role: main
   for appliance: "bathroom player"
   commands:
     - !soco_plugin.command.pause.Command { addresses: ["Bagno"] }
@@ -66,12 +68,21 @@ events, another sends it what its state needs.
 `play_mode` sends the Sonos play mode made of the state's `shuffle` and
 the player's `repeat` (shuffle on, repeat all: `SHUFFLE`), when they
 change or the player turns on. `mode` always sends the mode written in
-its `fields`, for a performer that should set one whenever it runs.
+its `fields`, for an action performer that should set one whenever it runs.
 
 `volume.absolute` sets the volume when the player turns on, enters another
 state, or its volume changes outside a fade. `volume.ramp` ramps to the
 new volume when it changes while the player stays in the same fading
 state: the fade's steps. Entering the fade, the starting volume is set at once.
+
+### Commands and roles
+
+The main performer runs on every change of the appliance, so it takes the
+commands that send only what changed: `play`, `stop`, `pause`,
+`play_mode`, `playlist`, `volume.absolute` and `volume.ramp`. `mode`,
+`group.join`, `group.leave` and `volume.relative` (while playing) send
+every time they run: use them in an action performer, run by its own
+trigger or schedule ([Designing performers](https://automate-home.readthedocs.io/en/latest/concepts/designing_performers.html)).
 
 ### Echoes
 
