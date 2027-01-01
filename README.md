@@ -68,6 +68,11 @@ the player's `repeat` (shuffle on, repeat all: `SHUFFLE`), when they
 change or the player turns on. `mode` always sends the mode written in
 its `fields`, for a performer that should set one whenever it runs.
 
+`volume.absolute` sets the volume when the player turns on, enters another
+state, or its volume changes outside a fade. `volume.ramp` ramps to the
+new volume when it changes while the player stays in the same fading
+state: the fade's steps. Entering the fade, the starting volume is set at once.
+
 ### Echoes
 
 A Sonos player can't tell the plugin's commands from a person's: when it is

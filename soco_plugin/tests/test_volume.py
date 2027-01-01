@@ -96,15 +96,29 @@ class TestVolumeCommands(unittest.TestCase):
         old_state = home.appliance.sound.player.state.off.State()
         old_state = old_state.next(home.event.presence.Event.On)
         old_state = old_state.next(home.event.sleepiness.Event.Asleep)
-        new_state = old_state.next(home.event.sleepiness.Event.Awake)
+        old_state = old_state.next(home.event.sleepiness.Event.Awake)
+        # a step of the fade in: 60 % of its volume, 30
+        new_state = old_state.next(
+            home.appliance.sound.player.event.fade_in.volume_scale.Event(60)
+        )
 
         msgs = cmd.make_msgs_from(old_state, new_state)
         self.assertEqual(len(msgs), 1)
         self.assertEqual(msgs[0]["name"], "ramp_to_volume")
-        self.assertEqual(msgs[0]["fields"]["volume"], 30)
+        self.assertEqual(msgs[0]["fields"]["volume"], 18)
         self.assertEqual(
             msgs[0]["fields"]["ramp_type"], "SLEEP_TIMER_RAMP_TYPE"
         )
+
+    def test_the_ramp_is_silent_entering_the_fade(self):
+        cmd = soco_plugin.command.volume.ramp.Command.make(["LivingRoom"])
+        old_state = home.appliance.sound.player.state.off.State()
+        old_state = old_state.next(home.event.presence.Event.On)
+        old_state = old_state.next(home.event.sleepiness.Event.Asleep)
+        new_state = old_state.next(home.event.sleepiness.Event.Awake)
+
+        self.assertEqual("Fade In", new_state.VALUE)
+        self.assertEqual([], cmd.make_msgs_from(old_state, new_state))
 
     def test_ramp_volume_action(self):
         soco_plugin.command.volume.ramp.action(
