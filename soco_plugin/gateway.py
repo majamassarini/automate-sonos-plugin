@@ -226,10 +226,11 @@ class Gateway(home.protocol.Gateway):
         >>> old_state = old_state.next(home.event.presence.Event.On)
         >>> old_state = old_state.next(home.event.sleepiness.Event.Asleep)
         >>> new_state = old_state.next(home.event.sleepiness.Event.Awake)
-        >>> msgs = soco_plugin.command.volume.ramp.Command.make(["Bath"]).make_msgs_from(old_state, new_state)
+        >>> step = new_state.next(home.appliance.sound.player.event.fade_in.volume_scale.Event(50))
+        >>> msgs = soco_plugin.command.volume.ramp.Command.make(["Bath"]).make_msgs_from(new_state, step)
         >>> action = soco_plugin.Gateway.get_action(Player(), msgs[0])
         >>> action()
-        ramp to 30 SLEEP_TIMER_RAMP_TYPE
+        ramp to 15 SLEEP_TIMER_RAMP_TYPE
         >>> msgs = soco_plugin.command.mode.Command.make(["Bath"]).make_msgs_from(old_state, new_state)
         >>> action = soco_plugin.Gateway.get_action(Player(), msgs[0])
         >>> action()

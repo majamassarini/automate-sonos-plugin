@@ -11,19 +11,32 @@ from soco_plugin.command import Mixin
 
 class Command(Parent):
     """
+    Ramps the player to its new volume when the volume changes within the
+    same fading state: a fade's steps. Entering the fade, the starting
+    volume is :class:`soco_plugin.command.volume.absolute.Command`'s.
+
     >>> import home
     >>> import soco_plugin
-
+    >>> player = home.appliance.sound.player
     >>> cmd = soco_plugin.command.volume.ramp.Command.make(["Bath"])
-    >>> old_state = home.appliance.sound.player.state.off.State()
-    >>> old_state = old_state.next(home.event.presence.Event.On)
-    >>> old_state = old_state.next(home.event.sleepiness.Event.Asleep)
-    >>> new_state = old_state.next(home.event.sleepiness.Event.Awake)
-    >>> msg = cmd.make_msgs_from(old_state, new_state)
-    >>> msg[0]["fields"]["volume"]
-    30
-    >>> msg[0]["fields"]["ramp_type"]
-    'SLEEP_TIMER_RAMP_TYPE'
+    >>> asleep = player.state.off.State()
+    >>> asleep = asleep.next(home.event.presence.Event.On)
+    >>> asleep = asleep.next(home.event.sleepiness.Event.Asleep)
+    >>> fade_in = asleep.next(home.event.sleepiness.Event.Awake)
+
+    Entering the fade, nothing; a step, the ramp:
+
+    >>> fade_in.VALUE, cmd.make_msgs_from(asleep, fade_in)
+    ('Fade In', [])
+    >>> step = fade_in.next(player.event.fade_in.volume_scale.Event(50))
+    >>> msg = cmd.make_msgs_from(fade_in, step)
+    >>> msg[0]["fields"]["volume"], msg[0]["fields"]["ramp_type"]
+    (15, 'SLEEP_TIMER_RAMP_TYPE')
+
+    An event that doesn't change the volume sends nothing:
+
+    >>> cmd.make_msgs_from(step, step.next(player.event.playlist.Event("Jazz")))
+    []
     """
 
     class RampType(enum.Enum):
@@ -42,7 +55,11 @@ class Command(Parent):
 
     def make_msgs_from(self, old_state: Mixin, new_state: Mixin):
         result = []
-        if new_state.is_fading:
+        if (
+            new_state.is_fading
+            and old_state.VALUE == new_state.VALUE
+            and old_state.volume != new_state.volume
+        ):
             self.msg["fields"]["volume"] = new_state.volume
             result = self.execute()
         return result
