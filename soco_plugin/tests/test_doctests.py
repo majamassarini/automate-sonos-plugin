@@ -12,6 +12,7 @@ def load_tests(loader, tests, ignore):
     tests.addTests(doctest.DocTestSuite(soco_plugin.command.stop))
     tests.addTests(doctest.DocTestSuite(soco_plugin.command.playlist))
     tests.addTests(doctest.DocTestSuite(soco_plugin.command.mode))
+    tests.addTests(doctest.DocTestSuite(soco_plugin.command.play_mode))
     tests.addTests(doctest.DocTestSuite(soco_plugin.command.volume.absolute))
     tests.addTests(doctest.DocTestSuite(soco_plugin.command.volume.relative))
     tests.addTests(doctest.DocTestSuite(soco_plugin.command.volume.ramp))

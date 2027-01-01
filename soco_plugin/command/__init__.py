@@ -12,6 +12,8 @@ Mixin = TypeVar(
     home.appliance.sound.player.state.forced.on.State,
     home.appliance.sound.player.state.forced.circadian_rhythm.State,
     home.appliance.sound.player.state.forced.off.State,
+    home.appliance.sound.player.state.forced.sleepy_on.State,
+    home.appliance.sound.player.state.greeting.State,
 )
 
 
@@ -22,5 +24,6 @@ from soco_plugin.command import (
     pause,
     stop,
     mode,
+    play_mode,
     group,
 )
