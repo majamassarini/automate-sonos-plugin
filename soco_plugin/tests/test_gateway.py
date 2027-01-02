@@ -244,3 +244,33 @@ class TestWriterOtherProtocols(unittest.IsolatedAsyncioTestCase):
         knx_message = object()
         with self.assertNoLogs("soco_plugin.gateway", level="WARNING"):
             await gateway.writer([knx_message])
+
+    async def test_its_own_message_to_an_unknown_player_is_a_warning(self):
+        gateway = soco_plugin.Gateway()
+        message = soco_plugin.message.Msg(
+            {
+                "type": "soco",
+                "name": "play",
+                "fields": {},
+                "addresses": ["Cantina"],
+            }
+        )
+        with self.assertLogs("soco_plugin.gateway", level="WARNING") as logs:
+            await gateway.writer([message])
+        self.assertIn("Address Cantina not found", logs.output[0])
+
+    async def test_its_own_message_goes_to_its_player(self):
+        gateway = soco_plugin.Gateway()
+        player = unittest.mock.Mock()
+        gateway._players = {"Cucina": (player, None, None)}
+        gateway.send_msg = unittest.mock.AsyncMock()
+        message = soco_plugin.message.Msg(
+            {
+                "type": "soco",
+                "name": "play",
+                "fields": {},
+                "addresses": ["Cucina"],
+            }
+        )
+        await gateway.writer([message])
+        gateway.send_msg.assert_awaited_once_with(message, player)
