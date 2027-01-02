@@ -308,38 +308,36 @@ class Gateway(home.protocol.Gateway):
         msg_count = 0
         for msg in msgs:
             msg_count += 1
+            if not isinstance(msg, Msg):
+                # Every writer gets every protocol's messages: the other
+                # protocols' are theirs, not a problem.
+                self.logger.debug(
+                    "Skipping message of another protocol: {}".format(msg)
+                )
+                continue
             self.logger.info(
                 "Processing message {}: {} (type: {})".format(
                     msg_count, msg, type(msg)
                 )
             )
-            if isinstance(msg, Msg):
-                for address in msg["addresses"]:
+            for address in msg["addresses"]:
+                self.logger.info(
+                    "Checking address: {} in players: {}".format(
+                        address, list(self._players.keys())
+                    )
+                )
+                if address in self._players:
+                    player, _, _ = self._players[address]
                     self.logger.info(
-                        "Checking address: {} in players: {}".format(
+                        "Sending Sonos command {} to {}".format(msg, address)
+                    )
+                    await self.send_msg(msg, player)
+                else:
+                    self.logger.warning(
+                        "Address {} not found in players {}".format(
                             address, list(self._players.keys())
                         )
                     )
-                    if address in self._players:
-                        player, _, _ = self._players[address]
-                        self.logger.info(
-                            "Sending Sonos command {} to {}".format(
-                                msg, address
-                            )
-                        )
-                        await self.send_msg(msg, player)
-                    else:
-                        self.logger.warning(
-                            "Address {} not found in players {}".format(
-                                address, list(self._players.keys())
-                            )
-                        )
-            else:
-                self.logger.warning(
-                    "Message is not a Msg instance: {} (type: {})".format(
-                        msg, type(msg)
-                    )
-                )
         if msg_count == 0:
             self.logger.debug("Writer called with 0 messages")
 
