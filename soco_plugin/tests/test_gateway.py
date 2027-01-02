@@ -234,3 +234,13 @@ class TestWriterTimeout(unittest.TestCase):
         # Queueing a TuneIn station took 4.8 s on a ZP120, so the default
         # 5 s timeout cancelled the volume and play commands after it.
         self.assertGreaterEqual(soco_plugin.Gateway.WRITER_TIMEOUT, 15.0)
+
+
+class TestWriterOtherProtocols(unittest.IsolatedAsyncioTestCase):
+    async def test_another_protocols_message_is_skipped_without_a_warning(
+        self,
+    ):
+        gateway = soco_plugin.Gateway()
+        knx_message = object()
+        with self.assertNoLogs("soco_plugin.gateway", level="WARNING"):
+            await gateway.writer([knx_message])
